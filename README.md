@@ -14,21 +14,13 @@ BaseGuard vérifie que l'application *GestionCommandes* (clients, produits, comm
 
 ## Démo
 
-[![Aperçu des tests web exécutés par Selenium](demo/apercu.gif)](demo/demo_tests_web.mp4)
+[![Aperçu des tests web exécutés par Selenium](demo/apercu.gif)](https://cdn.jsdelivr.net/gh/abdelhedy/BaseGuard@main/demo/demo_tests_web.mp4)
 
-Aperçu accéléré des 14 tests web. **[Voir la vidéo complète](demo/demo_tests_web.mp4)** (1 min 50, sans son).
+Aperçu accéléré des 14 tests web. **[Voir la vidéo complète](https://cdn.jsdelivr.net/gh/abdelhedy/BaseGuard@main/demo/demo_tests_web.mp4)** (1 min 50, sans son).
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    S1["Suite 1<br/>18 tests"] --> DB["DatabaseLibrary<br/>+ PyMySQL"]
-    S2["Suite 2<br/>14 tests"] --> SE["SeleniumLibrary<br/>+ Chrome"]
-    SE --> APP["Application PHP<br/>GestionCommandes"]
-    DB -->|requêtes SQL| BASE[("Base MySQL<br/>contraintes + triggers")]
-    APP -->|SQL| BASE
-    S2 -.->|vérifie le résultat| DB
-```
+![Architecture de test : la suite 1 interroge directement la base, la suite 2 passe par l'application web puis vérifie la base](images/architecture.png)
 
 - **Double vérification** : un test web contrôle le message affiché, puis les données réellement enregistrées.
 - **Tests indépendants** : la base est remise dans le même état avant chaque test.
@@ -53,6 +45,7 @@ BaseGuard/
 │   └── log.html                        # détail de chaque mot-clé
 ├── rapport/                            # rapport du projet (PDF)
 ├── demo/                               # vidéo et aperçu animé
+├── images/                             # schéma d'architecture
 ├── requirements.txt                    # bibliothèques Python
 └── README.md
 ```

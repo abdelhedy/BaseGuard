@@ -1,0 +1,2 @@
+# Rapports générés : exclus des statistiques de langages
+resultats/*.html linguist-generated=true
