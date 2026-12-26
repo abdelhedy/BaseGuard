@@ -1,0 +1,12 @@
+# Vidéos de simulation (envoyées à part)
+videos/
+*.mp4
+
+# Version Word du rapport (seul le PDF est publié)
+*.docx
+~$*
+
+# Fichiers générés
+output.xml
+selenium-screenshot-*.png
+__pycache__/
