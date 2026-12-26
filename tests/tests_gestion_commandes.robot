@@ -6,7 +6,7 @@ Library           DatabaseLibrary
 Library           pymysql
 Suite Setup       Connect To Database    pymysql    ${DBName}    ${DBUser}    ${DBPass}    ${DBHost}    ${DBPort}
 Suite Teardown    Disconnect From Database
-Test Setup        Execute Sql Script    ${CURDIR}/02_donnees.sql
+Test Setup        Execute Sql Script    ${CURDIR}/../sql/02_donnees.sql
 
 *** Variables ***
 ${DBName}         gestion_commandes
@@ -140,7 +140,7 @@ TC15 Quantite Superieure Au Stock Refusee
 
 TC16 Transaction Valide Enregistree
     [Tags]    transaction
-    Execute Sql Script    ${CURDIR}/sql/tx_commande_valide.sql
+    Execute Sql Script    ${CURDIR}/../sql/tx_commande_valide.sql
     ${res}=    Query    SELECT montant_total FROM commande WHERE id_commande = 10
     Should Be Equal As Numbers    ${res}[0][0]    185
     ${stock}=    Stock Du Produit    1
@@ -148,7 +148,7 @@ TC16 Transaction Valide Enregistree
 
 TC17 Transaction Invalide Annulee
     [Tags]    transaction    negatif
-    ${erreur}=    Run Keyword And Expect Error    *    Execute Sql Script    ${CURDIR}/sql/tx_commande_invalide.sql
+    ${erreur}=    Run Keyword And Expect Error    *    Execute Sql Script    ${CURDIR}/../sql/tx_commande_invalide.sql
     Should Contain    ${erreur}    Stock insuffisant
     ${nb}=    Row Count    SELECT * FROM commande WHERE id_commande = 11
     Should Be Equal As Integers    ${nb}    0

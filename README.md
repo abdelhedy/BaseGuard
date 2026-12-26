@@ -1,47 +1,149 @@
-# BaseGuard : test d'intégration avec une base de données
+# BaseGuard
 
-Mini-projet du module **Test et Validation**, réalisé par **Yasmine Abdelhedi** (3 SD).
+**Tests d'intégration automatisés entre une application web PHP et sa base de données MySQL.**
 
-Le projet vérifie que l'application web PHP *GestionCommandes* et sa base de données MySQL fonctionnent correctement ensemble. Les tests sont écrits avec **Robot Framework** dans **RIDE**.
+![Robot Framework](https://img.shields.io/badge/Robot%20Framework-7.5-1F3864)
+![Selenium](https://img.shields.io/badge/Selenium-4-4E8A3A)
+![PHP](https://img.shields.io/badge/PHP-8.0-777BB4)
+![MySQL](https://img.shields.io/badge/MySQL-MariaDB%2010.4-4479A1)
+![Tests](https://img.shields.io/badge/tests-32%20r%C3%A9ussis-2E7D32)
 
-| Suite | Tests | Ce qui est vérifié |
-|---|---|---|
-| `tests_gestion_commandes.robot` | 18 | Directement dans la base : CRUD, contraintes, triggers, transactions, démonstration d'injection SQL |
-| `tests_web.robot` | 14 | Par l'interface web avec Selenium, puis contrôle du résultat dans la base |
+BaseGuard vérifie que l'application *GestionCommandes* (clients, produits, commandes) et sa base de données restent cohérentes, aussi bien quand une opération est valide que lorsqu'elle doit être refusée. Le projet compte **32 tests** : 18 agissent directement sur la base, 14 passent par l'interface web puis contrôlent le résultat dans la base.
 
-**Dernier résultat : 32 tests réussis, 0 échec** (voir `report.html` et `log.html`, à télécharger puis à ouvrir dans un navigateur).
+[Démo](#démo) · [Architecture](#architecture) · [Structure du dépôt](#structure-du-dépôt) · [Démarrage rapide](#démarrage-rapide) · [Lancer les tests](#lancer-les-tests) · [Tests couverts](#tests-couverts) · [Résultats](#résultats)
 
-## Contenu
+## Démo
 
-| Fichier ou dossier | Rôle |
-|---|---|
-| `Rapport - Projet4-Abdelhedi Yasmine.pdf` | Rapport du projet |
-| `01_schema.sql` | Création de la base, des tables et des triggers |
-| `02_donnees.sql` | Remise à zéro et données de test, exécuté avant chaque test |
-| `sql/` | Transactions utilisées par les tests TC16 et TC17 |
-| `gestion_commandes/` | Application web PHP |
+[![Aperçu des tests web exécutés par Selenium](demo/apercu.gif)](demo/demo_tests_web.mp4)
 
-## Installation
+Aperçu accéléré des 14 tests web. **[Voir la vidéo complète](demo/demo_tests_web.mp4)** (1 min 50, sans son).
 
-Il faut XAMPP (Apache, PHP, MySQL), Python et Google Chrome.
+## Architecture
 
-1. Démarrer **Apache** et **MySQL** dans XAMPP.
-2. Importer `01_schema.sql`, puis `02_donnees.sql`, dans phpMyAdmin.
-   Attention : `01_schema.sql` supprime la base `gestion_commandes` si elle existe déjà, puis la recrée.
-3. Copier le dossier `gestion_commandes` dans `C:\xampp\htdocs\`.
-4. Vérifier que l'application s'ouvre sur <http://localhost/gestion_commandes>.
-5. Installer les bibliothèques :
-
+```mermaid
+flowchart LR
+    S1["Suite 1<br/>18 tests"] --> DB["DatabaseLibrary<br/>+ PyMySQL"]
+    S2["Suite 2<br/>14 tests"] --> SE["SeleniumLibrary<br/>+ Chrome"]
+    SE --> APP["Application PHP<br/>GestionCommandes"]
+    DB -->|requêtes SQL| BASE[("Base MySQL<br/>contraintes + triggers")]
+    APP -->|SQL| BASE
+    S2 -.->|vérifie le résultat| DB
 ```
-pip install robotframework robotframework-databaselibrary robotframework-seleniumlibrary pymysql
+
+- **Double vérification** : un test web contrôle le message affiché, puis les données réellement enregistrées.
+- **Tests indépendants** : la base est remise dans le même état avant chaque test.
+- **Règles dans la base** : quatre triggers contrôlent les quantités, les prix et le stock, et mettent à jour le stock et le montant total.
+
+## Structure du dépôt
+
+```text
+BaseGuard/
+├── application_web/
+│   └── gestion_commandes/              # application PHP testée
+├── sql/
+│   ├── 01_schema.sql                   # base, tables, contraintes et triggers
+│   ├── 02_donnees.sql                  # données de test, rechargées avant chaque test
+│   ├── tx_commande_valide.sql          # transaction valide (TC16)
+│   └── tx_commande_invalide.sql        # transaction à annuler (TC17)
+├── tests/
+│   ├── tests_gestion_commandes.robot   # 18 tests directement sur la base
+│   └── tests_web.robot                 # 14 tests à travers l'application web
+├── resultats/
+│   ├── report.html                     # résumé de l'exécution
+│   └── log.html                        # détail de chaque mot-clé
+├── rapport/                            # rapport du projet (PDF)
+├── demo/                               # vidéo et aperçu animé
+├── requirements.txt                    # bibliothèques Python
+└── README.md
 ```
+
+## Démarrage rapide
+
+**Prérequis :** [XAMPP](https://www.apachefriends.org/) (Apache, PHP, MySQL), Python 3.12 et Google Chrome, sous Windows.
+
+**1. Récupérer le projet et installer les bibliothèques**
+
+```bash
+git clone https://github.com/abdelhedy/BaseGuard.git
+cd BaseGuard
+pip install -r requirements.txt
+```
+
+**2. Créer la base de données**
+
+Démarrer **Apache** et **MySQL** dans XAMPP, puis importer dans [phpMyAdmin](http://localhost/phpmyadmin), dans cet ordre :
+
+1. `sql/01_schema.sql`
+2. `sql/02_donnees.sql`, après avoir sélectionné la base `gestion_commandes` à gauche
+
+> [!WARNING]
+> `01_schema.sql` supprime la base `gestion_commandes` si elle existe déjà, puis la recrée.
+
+**3. Installer l'application**
+
+Copier le dossier `application_web/gestion_commandes` dans `C:\xampp\htdocs\`, puis ouvrir <http://localhost/gestion_commandes>. Le tableau de bord doit afficher 4 clients, 5 produits et 3 commandes.
 
 ## Lancer les tests
 
-Dans RIDE, ouvrir le dossier du projet puis cliquer sur **Start** dans l'onglet **Run**. Ou dans un terminal, depuis ce dossier :
+**Avec RIDE :** ouvrir le dossier `tests`, puis cliquer sur **Start** dans l'onglet **Run**.
 
-```
-robot tests_gestion_commandes.robot tests_web.robot
+**En ligne de commande**, depuis la racine du projet :
+
+```bash
+robot -d resultats tests                                  # les deux suites
+robot -d resultats tests/tests_gestion_commandes.robot    # la base seulement
+robot -d resultats tests/tests_web.robot                  # l'interface web seulement
+robot -d resultats --include negatif tests                # les cas de refus seulement
 ```
 
-La connexion utilise les paramètres par défaut de XAMPP (utilisateur `root`, mot de passe vide). Ils se modifient dans les variables des fichiers `.robot` et dans `gestion_commandes/includes/config.php`.
+Ces commandes remplacent les fichiers du dossier `resultats/`.
+
+<details>
+<summary><b>Configuration</b></summary>
+
+<br>
+
+Les valeurs par défaut sont celles de XAMPP. Elles se changent avec l'option `-v`, par exemple `robot -v VITESSE:0s tests`.
+
+| Variable | Valeur par défaut | Rôle |
+|---|---|---|
+| `URL` | `http://localhost/gestion_commandes` | Adresse de l'application |
+| `BROWSER` | `chrome` | Navigateur (`headlesschrome` pour ne pas l'afficher) |
+| `VITESSE` | `0.4s` | Pause après chaque action, pour suivre les tests à l'écran |
+| `DBHost`, `DBPort` | `localhost`, `3306` | Serveur MySQL |
+| `DBUser`, `DBPass` | `root`, vide | Compte MySQL |
+
+La connexion de l'application se règle dans `application_web/gestion_commandes/includes/config.php`.
+
+</details>
+
+## Tests couverts
+
+| Suite | Thème | Tests | Exemples |
+|---|---|:---:|---|
+| Base | Opérations CRUD | 4 | Ajouter, lire, modifier et supprimer un client |
+| Base | Contraintes et règles | 7 | Email unique, clés étrangères, quantité ou prix invalide |
+| Base | Cohérence des données | 3 | Stock mis à jour, total égal à la somme des lignes |
+| Base | Transactions et stock | 3 | Commande enregistrée en entier ou pas du tout |
+| Base | Sécurité | 1 | Démonstration d'une injection SQL |
+| Web | Gestion des clients | 9 | Formulaires valides, email déjà utilisé, suppression refusée |
+| Web | Gestion des commandes | 5 | Total calculé, stock insuffisant, quantité négative |
+
+17 des 32 tests vérifient qu'une opération incorrecte est bien **refusée**.
+
+## Résultats
+
+| Suite | Réussis | Échoués |
+|---|:---:|:---:|
+| Base de données | 18 | 0 |
+| Application web | 14 | 0 |
+| **Total** | **32** | **0** |
+
+Le détail se trouve dans `resultats/report.html` et `resultats/log.html`, à télécharger puis à ouvrir dans un navigateur.
+
+La démarche, les exigences et l'analyse des résultats sont présentées dans le **[rapport du projet](rapport/Rapport%20-%20Projet4-Abdelhedi%20Yasmine.pdf)**.
+
+## Auteure
+
+**Yasmine Abdelhedi**, 3 IDSD (Ingénieur en Données et Systèmes Décisionnels), ENET'Com Sfax.
+Projet réalisé dans le cadre du module *Test et Validation*, encadré par Mme Ines Jemal.

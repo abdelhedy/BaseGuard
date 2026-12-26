@@ -4,7 +4,7 @@
 --  Peut être relancé autant de fois que nécessaire :
 --    - dans phpMyAdmin
 --    - ou depuis Robot Framework (Test Setup) avec
---      Execute Sql Script    ${CURDIR}/02_donnees.sql
+--      Execute Sql Script    ${CURDIR}/../sql/02_donnees.sql
 -- =====================================================================
 
 -- Suppression dans l'ordre enfant -> parent (pas de TRUNCATE :

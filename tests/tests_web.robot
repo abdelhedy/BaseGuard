@@ -8,7 +8,7 @@ Library           DatabaseLibrary
 Library           pymysql
 Suite Setup       Ouvrir L Application
 Suite Teardown    Fermer L Application
-Test Setup        Execute Sql Script    ${CURDIR}/02_donnees.sql
+Test Setup        Execute Sql Script    ${CURDIR}/../sql/02_donnees.sql
 
 *** Variables ***
 ${URL}            http://localhost/gestion_commandes

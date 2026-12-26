@@ -1,6 +1,5 @@
-# Vidéos de simulation (envoyées à part)
+# Vidéos complètes avec son (envoyées à part) ; la démo publique est dans demo/
 videos/
-*.mp4
 
 # Version Word du rapport (seul le PDF est publié)
 *.docx
